@@ -80,19 +80,19 @@ func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			model := wwwSetupIntegration.NewModel()
 			model.Program = m.Program
 			m.wwwSetupIntegrationModel = model
-			return m, nil
+			return m, model.Init()
 		} else if choice == "Peak Setup Integration" {
 			m.step = stepPeakSetupIntegration
 			model := peakSetupIntegration.NewModel()
 			model.Program = m.Program
 			m.peakSetupIntegrationModel = model
-			return m, nil
+			return m, model.Init()
 		} else if choice == "Vida Setup Integration" {
 			m.step = stepVidaSetupIntegration
 			model := vidaSetupIntegration.NewModel()
 			model.Program = m.Program
 			m.vidaSetupIntegrationModel = model
-			return m, nil
+			return m, model.Init()
 		}
 
 		return m, nil

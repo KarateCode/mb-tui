@@ -59,6 +59,9 @@ type Config struct {
 	AfterDownload func(batch string) error
 	// Optional. A sample command for running the integration locally.
 	RunHint func(t Target) string
+	// Offer to point the local Client record at the download folder.
+	// Requires $DATABASE_NAME.
+	UpdatesLocalClient bool
 }
 
 func (c Config) fileMatches(fileName, requiredFile string) bool {

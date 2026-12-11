@@ -3,6 +3,7 @@ package setup_integration
 import (
 	"bufio"
 	"fmt"
+	"os"
 	"strings"
 
 	tui "example.com/downloader/tui"
@@ -23,6 +24,8 @@ const (
 	stepCopyingBatchFiles
 	stepDownloading
 	stepCleanServerFiles
+	stepConfirmClientUpdate
+	stepUpdatingClient
 	stepDone
 )
 
@@ -47,6 +50,12 @@ type cleanServerComplete struct {
 	warning string
 }
 
+type confirmClientUpdateComplete string
+
+type clientUpdateComplete struct {
+	err error
+}
+
 type Model struct {
 	config Config
 	step   step
@@ -60,7 +69,11 @@ type Model struct {
 	copyBatchFiles   tui.SshCmdModel
 	downloader       downloader.Model
 	cleanServerFiles tui.SshCmdModel
+	confirmClient    tui.MenuModel
 
+	databaseName      string
+	localDir          string
+	clientUpdated     bool
 	target            Target
 	dumpDir           string
 	batchesCalculated bool
@@ -80,11 +93,31 @@ func NewModel(config Config) *Model {
 		names[i] = env.Name
 	}
 
-	return &Model{
+	m := &Model{
 		config:  config,
 		step:    stepEnvMenu,
 		envMenu: newMenu("Select "+config.ClientName+" Environment", names, func(s string) tea.Msg { return envMenuComplete(s) }),
 	}
+
+	if config.UpdatesLocalClient {
+		databaseName, err := localDatabaseName()
+		if err != nil {
+			m.failure = err.Error()
+			m.step = stepDone
+			return m
+		}
+		m.databaseName = databaseName
+	}
+
+	localDir, err := os.Getwd()
+	if err != nil {
+		m.failure = fmt.Sprintf("Could not determine the current folder: %v", err)
+		m.step = stepDone
+		return m
+	}
+	m.localDir = localDir
+
+	return m
 }
 
 func newMenu(title string, options []string, toMsg func(string) tea.Msg) tui.MenuModel {
@@ -126,7 +159,11 @@ func parseDumpDir(output string) string {
 	return legacyDumpDir
 }
 
+// Init quits right away when NewModel already failed, e.g. $DATABASE_NAME is missing.
 func (m *Model) Init() tea.Cmd {
+	if m.step == stepDone {
+		return tea.Quit
+	}
 	return nil
 }
 
@@ -270,6 +307,42 @@ func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		} else {
 			m.cleaned = true
 		}
+
+		if m.config.UpdatesLocalClient && m.failure == "" {
+			m.confirmClient = newMenu(
+				fmt.Sprintf(
+					"Update local %s Client? (integrationSrcPath = %s, integrationMoveFiles = false)",
+					m.target.ClientCode(),
+					m.localDir,
+				),
+				[]string{"Yes", "No"},
+				func(s string) tea.Msg { return confirmClientUpdateComplete(s) },
+			)
+			m.step = stepConfirmClientUpdate
+			return m, m.confirmClient.Init()
+		}
+
+		m.step = stepDone
+		return m, tea.Quit
+
+	case confirmClientUpdateComplete:
+		if string(msg) != "Yes" {
+			m.step = stepDone
+			return m, tea.Quit
+		}
+
+		databaseName, clientCode, localDir := m.databaseName, m.target.ClientCode(), m.localDir
+		m.step = stepUpdatingClient
+		return m, func() tea.Msg {
+			return clientUpdateComplete{err: updateLocalClient(databaseName, clientCode, localDir)}
+		}
+
+	case clientUpdateComplete:
+		if msg.err != nil {
+			m.warnings = append(m.warnings, "Local Client not updated: "+msg.err.Error())
+		} else {
+			m.clientUpdated = true
+		}
 		m.step = stepDone
 		return m, tea.Quit
 
@@ -330,6 +403,10 @@ func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		m.cleanServerFiles, cmd = m.cleanServerFiles.Update(msg)
 		return m, cmd
 
+	case stepConfirmClientUpdate:
+		m.confirmClient, cmd = m.confirmClient.Update(msg)
+		return m, cmd
+
 	case stepDone:
 		return m, tea.Quit
 	}
@@ -366,6 +443,9 @@ func (m *Model) completedTodosView() string {
 	}
 	if m.cleaned {
 		completedTodos += "\n  ✔ Cleaned out files in " + m.dumpDir
+	}
+	if m.clientUpdated {
+		completedTodos += "\n  ✔ Local " + m.target.ClientCode() + " Client pointed at " + m.localDir
 	}
 	completedTodos += "\n\n"
 
@@ -449,6 +529,12 @@ func (m *Model) View() string {
 
 	case stepCleanServerFiles:
 		body = m.cleanServerFiles.View()
+
+	case stepConfirmClientUpdate:
+		body = m.confirmClient.View()
+
+	case stepUpdatingClient:
+		body = "\n\n  Updating local " + m.target.ClientCode() + " Client..."
 
 	case stepDone:
 		body = m.doneView()

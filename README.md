@@ -15,6 +15,11 @@ The setup integrations share one flow in `scripts/setup_integration/`, and each
 client package supplies its environments and shell commands. Batches are copied
 into `/dump` on the server when that folder exists, otherwise `/client/dump`.
 
+Wwwinc and Vida finish by offering to point your local Client record at the
+current folder (`integrationSrcPath`) with `integrationMoveFiles` set to false.
+They update the local Mongo database named by `$DATABASE_NAME` and exit right
+away if it isn't set.
+
 ## Requirements
 
 - Go 1.22 or newer (see `go.mod`)

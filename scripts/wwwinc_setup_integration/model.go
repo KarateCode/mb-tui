@@ -12,15 +12,16 @@ type Model = setup.Model
 
 func NewModel() *Model {
 	return setup.NewModel(setup.Config{
-		ClientName:       "Wwwinc",
-		Envs:             environments(),
-		IntegrationTypes: integrationListItems(),
-		RequiredFiles:    getRequestedFileExtensions,
-		ListBatchesCmd:   commandForIntegration,
-		CopyBatchCmd:     generateCopyFilesCmd,
-		CleanupCmd:       generateCleanServerFilesCmd,
-		FileMatches:      fileMatches,
-		AfterDownload:    touchDoneFile,
+		ClientName:         "Wwwinc",
+		Envs:               environments(),
+		IntegrationTypes:   integrationListItems(),
+		RequiredFiles:      getRequestedFileExtensions,
+		ListBatchesCmd:     commandForIntegration,
+		CopyBatchCmd:       generateCopyFilesCmd,
+		CleanupCmd:         generateCleanServerFilesCmd,
+		FileMatches:        fileMatches,
+		AfterDownload:      touchDoneFile,
+		UpdatesLocalClient: true,
 		RunHint: func(t setup.Target) string {
 			return "job --type=WWWINC_FILE_INTEGRATION_IMPORT"
 		},

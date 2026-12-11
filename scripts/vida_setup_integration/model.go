@@ -20,6 +20,8 @@ func NewModel() *Model {
 		CleanupCmd:       generateCleanServerFilesCmd,
 		FileMatches:      fileMatches,
 		AlwaysDownload:   isDoneFile,
+		// The region's client code (vidagroup-us or vidagroup-ca) picks the record.
+		UpdatesLocalClient: true,
 		RunHint: func(t setup.Target) string {
 			return "job --type=VIDA_FILE_INTEGRATION_IMPORT"
 		},
