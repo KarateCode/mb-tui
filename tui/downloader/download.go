@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"path"
 	"path/filepath"
 	"time"
 
@@ -17,7 +18,7 @@ type ProgressCallback func(downloaded int64)
 type SetTotalCallback func(downloaded int64)
 type SetDoneCallback func()
 
-func DownloadFiles(fileNames []string, sshAlias string, p *tea.Program) tea.Msg {
+func DownloadFiles(fileNames []string, remoteDir string, sshAlias string, p *tea.Program) tea.Msg {
 	const maxConcurrent = 7
 	sem := make(chan struct{}, maxConcurrent)
 
@@ -28,7 +29,7 @@ func DownloadFiles(fileNames []string, sshAlias string, p *tea.Program) tea.Msg 
 			defer func() { <-sem }() // release slot
 
 			cwd, _ := os.Getwd()
-			remote := "/client/dump/" + fileName
+			remote := path.Join(remoteDir, fileName)
 			local := filepath.Join(cwd, fileName)
 
 			err := DownloadFile(

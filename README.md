@@ -8,6 +8,12 @@ Launching the app presents a searchable menu of scripts:
 - **View All Versions** — fetches deployed versions over HTTP
 - **Wwwinc Setup Integration** — batches and copies files to the wwwinc servers over SFTP
 - **Peak Setup Integration** — the same flow for the Peak servers
+- **Vida Setup Integration** — the same flow for the Vida servers, with an extra
+  US/Canada region step
+
+The setup integrations share one flow in `scripts/setup_integration/`, and each
+client package supplies its environments and shell commands. Batches are copied
+into `/dump` on the server when that folder exists, otherwise `/client/dump`.
 
 ## Requirements
 

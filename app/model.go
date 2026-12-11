@@ -2,6 +2,7 @@ package main
 
 import (
 	peakSetupIntegration "example.com/downloader/scripts/peak_setup_integration"
+	vidaSetupIntegration "example.com/downloader/scripts/vida_setup_integration"
 	viewAllVersions "example.com/downloader/scripts/view_all_versions"
 	wwwSetupIntegration "example.com/downloader/scripts/wwwinc_setup_integration"
 	tui "example.com/downloader/tui"
@@ -16,6 +17,7 @@ const (
 	stepViewAllVersions
 	stepWwwSetupIntegration
 	stepPeakSetupIntegration
+	stepVidaSetupIntegration
 )
 
 type Model struct {
@@ -25,6 +27,7 @@ type Model struct {
 	viewAllVersionsModel      *viewAllVersions.Model
 	wwwSetupIntegrationModel  *wwwSetupIntegration.Model
 	peakSetupIntegrationModel *peakSetupIntegration.Model
+	vidaSetupIntegrationModel *vidaSetupIntegration.Model
 	Program                   *tea.Program
 }
 
@@ -37,6 +40,7 @@ func NewTopModel() *Model {
 		"View All Versions",
 		"Wwwinc Setup Integration",
 		"Peak Setup Integration",
+		"Vida Setup Integration",
 	}
 
 	m := tui.NewMenu(
@@ -83,6 +87,12 @@ func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			model.Program = m.Program
 			m.peakSetupIntegrationModel = model
 			return m, nil
+		} else if choice == "Vida Setup Integration" {
+			m.step = stepVidaSetupIntegration
+			model := vidaSetupIntegration.NewModel()
+			model.Program = m.Program
+			m.vidaSetupIntegrationModel = model
+			return m, nil
 		}
 
 		return m, nil
@@ -115,6 +125,11 @@ func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		var cmd tea.Cmd
 		_, cmd = m.peakSetupIntegrationModel.Update(msg)
 		return m, cmd
+
+	case stepVidaSetupIntegration:
+		var cmd tea.Cmd
+		_, cmd = m.vidaSetupIntegrationModel.Update(msg)
+		return m, cmd
 	}
 
 	return m, nil
@@ -132,6 +147,8 @@ func (m *Model) View() string {
 		body = m.wwwSetupIntegrationModel.View()
 	case stepPeakSetupIntegration:
 		body = m.peakSetupIntegrationModel.View()
+	case stepVidaSetupIntegration:
+		body = m.vidaSetupIntegrationModel.View()
 
 	default:
 		body = "unknown state"

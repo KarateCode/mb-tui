@@ -1,16 +1,11 @@
 package wwwinc_setup_integration
 
-type wwwincEnv struct {
-	name       string
-	sshServer  string
-	subFolder  string
-	clientCode string
-}
-type wwwincEnvs []wwwincEnv
+import (
+	setup "example.com/downloader/scripts/setup_integration"
+)
 
 func integrationListItems() []string {
 	return []string{
-		"Nope! Give me them all",
 		"Catalog import",
 		"Customer import",
 		"Flag import",
@@ -21,42 +16,31 @@ func integrationListItems() []string {
 	}
 }
 
-func environments() wwwincEnvs {
-	return wwwincEnvs{
+func environments() []setup.Env {
+	return []setup.Env{
 		{
-			name:       "Wwwinc NA Staging",
-			sshServer:  "wwwinc-stag-na-cf-integration",
-			subFolder:  "US",
-			clientCode: "wwwinc-us",
+			Name:       "Wwwinc NA Staging",
+			SshServer:  "wwwinc-stag-na-cf-integration",
+			SubFolder:  "US",
+			ClientCode: "wwwinc-us",
 		},
 		{
-			name:       "Wwwinc NA Production",
-			sshServer:  "wwwinc-prod-na-cf-integration",
-			subFolder:  "US",
-			clientCode: "wwwinc-us",
+			Name:       "Wwwinc NA Production",
+			SshServer:  "wwwinc-prod-na-cf-integration",
+			SubFolder:  "US",
+			ClientCode: "wwwinc-us",
 		},
 		{
-			name:       "Wwwinc EU Staging",
-			sshServer:  "wwwinc-stag-eu-cf-integration",
-			subFolder:  "EMEA",
-			clientCode: "wwwinc-emea",
+			Name:       "Wwwinc EU Staging",
+			SshServer:  "wwwinc-stag-eu-cf-integration",
+			SubFolder:  "EMEA",
+			ClientCode: "wwwinc-emea",
 		},
 		{
-			name:       "Wwwinc EU Production",
-			sshServer:  "wwwinc-prod-eu-cf-integration",
-			subFolder:  "EU",
-			clientCode: "wwwinc-emea",
+			Name:       "Wwwinc EU Production",
+			SshServer:  "wwwinc-prod-eu-cf-integration",
+			SubFolder:  "EU",
+			ClientCode: "wwwinc-emea",
 		},
 	}
-}
-
-// Define a function that mimics _.find behavior
-func findEnvByName(envs wwwincEnvs, selectedName string) (wwwincEnv, bool) {
-	for _, env := range envs {
-		if env.name == selectedName {
-			return env, true
-		}
-	}
-
-	return wwwincEnv{}, false
 }

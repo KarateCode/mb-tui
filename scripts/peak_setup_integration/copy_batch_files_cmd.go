@@ -2,16 +2,20 @@ package peak_setup_integration
 
 import (
 	"fmt"
+
+	setup "example.com/downloader/scripts/setup_integration"
 )
 
-func generateCopyFilesCmd(env peakEnv, batchChoice string) string {
-	prefix := calcPrefix(env.clientCode)
+func generateCopyFilesCmd(t setup.Target, batchChoice string, dumpDir string) string {
+	prefix := calcPrefix(t.ClientCode())
 
 	copyFilesCmd := fmt.Sprintf(
-		`cd /client/%s/archive; cp %s*%s.* /client/dump; cd /client/dump; ls %s*%s.*`,
-		env.subFolder,
+		`cd /client/%s/archive; cp %s*%s.* %s; cd %s; ls %s*%s.*`,
+		t.Env.SubFolder,
 		prefix,
 		batchChoice,
+		dumpDir,
+		dumpDir,
 		prefix,
 		batchChoice,
 	)

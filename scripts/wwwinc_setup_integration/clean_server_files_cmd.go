@@ -2,11 +2,14 @@ package wwwinc_setup_integration
 
 import (
 	"fmt"
+
+	setup "example.com/downloader/scripts/setup_integration"
 )
 
-func generateCleanServerFilesCmd(batchChoice string) string {
+func generateCleanServerFilesCmd(t setup.Target, batchChoice string, dumpDir string) string {
 	cmd := fmt.Sprintf(
-		"cd /client/dump; rm %s.*",
+		"cd %s; rm %s.*",
+		dumpDir,
 		batchChoice,
 	)
 

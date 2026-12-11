@@ -2,6 +2,8 @@ package wwwinc_setup_integration
 
 import (
 	"fmt"
+
+	setup "example.com/downloader/scripts/setup_integration"
 )
 
 func getRequestedFileExtensions(choice string) []string {
@@ -67,23 +69,20 @@ func getRequestedFileExtensions(choice string) []string {
 	return nil
 }
 
-func commandForIntegration(choice string, env wwwincEnv) string {
-	giveMeEverything := bool(choice == "Nope! Give me them all")
-	requestedFileExtensions := getRequestedFileExtensions(choice)
-
+func commandForIntegration(t setup.Target) string {
 	var showBatchesCmd string
-	if giveMeEverything {
+	if t.GiveMeEverything() {
 		requestedFileExtension := "CATALOGLANG"
 		showBatchesCmd = fmt.Sprintf(
 			`cd /client/%s/archive; ls *.%s | sed -n 's/\..*//p' | sort | uniq | tail -n 20 | tac`,
-			env.subFolder,
+			t.Env.SubFolder,
 			requestedFileExtension,
 		)
 	} else {
 		showBatchesCmd = fmt.Sprintf(
 			`cd /client/%s/archive; ls *.%s | sed -n 's/\..*//p' | sort | uniq | tail -n 20 | tac`,
-			env.subFolder,
-			requestedFileExtensions[0],
+			t.Env.SubFolder,
+			getRequestedFileExtensions(t.Integration)[0],
 		)
 	}
 	return showBatchesCmd

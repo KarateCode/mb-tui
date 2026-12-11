@@ -14,11 +14,14 @@ var (
 	grayItalic = lipgloss.NewStyle().Foreground(lipgloss.Color("245")).Italic(true)
 )
 
+type SshCmdErrorCallback func(err error) tea.Msg
+
 type SshCmdModel struct {
 	sshAlias   string
 	sshCommand string
 	message    string
 	emitOutput SshCmdCallback
+	emitError  SshCmdErrorCallback
 	spin       spinner.Model
 }
 
@@ -36,15 +39,29 @@ func NewShellCmd(sshAlias string, sshCommand string, message string, callback Ss
 	}
 }
 
+// NewShellCmdWithFallback is NewShellCmd, but a failed command is handed to
+// onError instead of panicking.
+func NewShellCmdWithFallback(sshAlias string, sshCommand string, message string, callback SshCmdCallback, onError SshCmdErrorCallback) SshCmdModel {
+	m := NewShellCmd(sshAlias, sshCommand, message, callback)
+	m.emitError = onError
+	return m
+}
+
 func (m SshCmdModel) Init() tea.Cmd {
 	work := func() tea.Msg {
 		host, err := exec.NewClientFromSshConfig(m.sshAlias)
 		if err != nil {
+			if m.emitError != nil {
+				return m.emitError(err)
+			}
 			panic(err)
 		}
 
 		output, err := exec.RunRemoteCommand(host, m.sshCommand)
 		if err != nil {
+			if m.emitError != nil {
+				return m.emitError(err)
+			}
 			panic(err)
 		}
 
